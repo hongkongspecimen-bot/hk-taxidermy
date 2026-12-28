@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>標本報價計數機｜HK Taxidermy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef0ea; --panel:#fbfbf7; --panel2:#e6e9df; --ink:#1c2a24; --muted:#5c6b62;
+    --line:#cdd4c6; --brass:#9a7422; --brass-ink:#7a5a12; --deep:#17352a; --deep-ink:#f2ecd9;
+    --accent:#b98a2f; --selected:#17352a; --selected-ink:#f5efdc; --warn-bg:#f7ecd2; --warn-ink:#6d5310;
+    --shadow:0 18px 45px rgba(23,53,42,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1512; --panel:#16211c; --panel2:#1d2b24; --ink:#eef0e6; --muted:#a7b3a8;
+      --line:#2e4036; --brass:#d3a94e; --brass-ink:#e8c87a; --deep:#0a2018; --deep-ink:#f2ecd9;
+      --accent:#d3a94e; --selected:#d3a94e; --selected-ink:#1c2a24; --warn-bg:#332a14; --warn-ink:#ecd28e;
+      --shadow:0 18px 45px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+  header{padding:10px 2px 18px;border-bottom:2px solid var(--ink)}
+  .kicker{color:var(--brass-ink);font-weight:700;letter-spacing:.14em;font-size:.8rem}
+  h1{font-family:"Noto Serif TC",serif;font-size:clamp(2rem,7vw,3.4rem);line-height:1.08;margin:.18em 0 .25em;font-weight:900}
+  .lede{color:var(--muted);margin:0;font-size:1.02rem;line-height:1.65;max-width:38em}
+  .head-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .lang-switch{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+  .lang-switch button{border:0;background:transparent;color:var(--muted);font-weight:700;padding:9px 16px;min-height:42px}
+  .lang-switch button.active{background:var(--deep);color:var(--deep-ink)}
+  .lang-switch button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+  .photo-note{margin-top:16px;background:var(--deep);color:var(--deep-ink);border:1px solid var(--line);border-radius:14px;padding:14px 16px;line-height:1.6}
+  .photo-note strong{display:block;font-size:1.05rem;margin-bottom:2px}
+  .photo-note span{opacity:.92}
+  .layout{display:grid;gap:18px;margin-top:20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+  .card + .card{margin-top:18px}
+  .step{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+  .step b{font-family:"Noto Serif TC",serif;font-size:1.25rem}
+  .step span{color:var(--muted);font-size:.9rem}
+  .step .no{color:var(--brass-ink);font-weight:900;font-size:.85rem;letter-spacing:.1em}
+  select.animal-select{
+    width:100%;min-height:60px;padding:12px 44px 12px 16px;border-radius:13px;
+    border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);
+    font-weight:700;font-size:1.12rem;appearance:none;-webkit-appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--brass-ink) 50%),linear-gradient(135deg,var(--brass-ink) 50%,transparent 50%);
+    background-position:calc(100% - 24px) 55%,calc(100% - 16px) 55%;
+    background-size:8px 8px;background-repeat:no-repeat;
+  }
+  .copy-btn:focus-visible,.stepper:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .size-row{display:flex;align-items:stretch;gap:9px}
+  .stepper{width:52px;min-height:60px;border-radius:13px;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);font-size:1.5rem;font-weight:700}
+  .size-box{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);border-radius:13px;background:var(--panel2);padding:6px 10px}
+  .size-box input{
+    width:4.2ch;border:0;background:transparent;color:var(--ink);text-align:right;
+    font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums;padding:4px 0;min-height:48px;
+  }
+  .size-box input::-webkit-outer-spin-button,.size-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .size-box input{-moz-appearance:textfield;appearance:textfield}
+  .unit{font-weight:700;color:var(--muted);font-size:1.05rem}
+  input[type="range"]{width:100%;min-height:44px;accent-color:var(--brass);margin:6px 0 0}
+  .hint{color:var(--muted);font-size:.9rem;line-height:1.6;margin:8px 2px 0}
+  .hint strong{color:var(--ink)}
+  .hidden{display:none !important}
+  .result-head{background:var(--deep);color:var(--deep-ink);border-radius:18px 18px 0 0;padding:18px;margin:-18px -18px 0}
+  .result-head .for{opacity:.85;font-size:.95rem}
+  .result-head .big{font-family:"Noto Serif TC",serif;font-size:1.6rem;font-weight:900;margin-top:2px}
+  .warn{background:var(--warn-bg);color:var(--warn-ink);border-radius:11px;padding:10px 13px;font-weight:700;margin:14px 0 2px;line-height:1.55}
+  .prices{list-style:none;margin:8px 0 0;padding:0}
+  .prices li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:13px 2px;border-bottom:1px solid var(--line)}
+  .prices li:last-child{border-bottom:0}
+  .prices .name{font-weight:700;font-size:1.05rem}
+  .prices .price{font-weight:900;font-size:1.3rem;font-variant-numeric:tabular-nums;color:var(--brass-ink);white-space:nowrap}
+  .quote{
+    white-space:pre-wrap;word-break:break-word;line-height:1.75;font-size:.98rem;
+    background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:16px;margin:0;
+    font-family:inherit;
+  }
+  .copy-btn{
+    width:100%;min-height:56px;margin-top:14px;border:0;border-radius:14px;
+    background:var(--deep);color:var(--deep-ink);font-size:1.08rem;font-weight:900;letter-spacing:.04em;
+  }
+  .copy-btn:active{transform:translateY(1px)}
+  .copy-note{text-align:center;color:var(--muted);font-size:.88rem;margin:9px 0 0;min-height:1.3em}
+  footer{color:var(--muted);font-size:.9rem;line-height:1.7;text-align:center;padding:22px 10px 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="head-top">
+      <div class="kicker" id="kicker">標本製作 · 即時報價</div>
+      <div class="lang-switch" role="group" aria-label="Language / 語言">
+        <button type="button" id="lang-zh">中文</button>
+        <button type="button" id="lang-en">EN</button>
+      </div>
+    </div>
+    <h1 id="page-h1">入尺寸，即刻睇價</h1>
+    <p class="lede" id="lede">揀返種類，再入長度（cm），下面即刻出齊各款標本嘅報價，由低至高排好。睇啱可以一撳複製成段報價，send 俾我哋預約。</p>
+    <div class="photo-note">
+      <strong id="photo-title">請提供照片＋尺寸（cm）</strong>
+      <span id="photo-body">為咗報價準確，請同時 send 清晰照片（盡量影到上面同側面）同尺寸（cm）俾我哋。睇完照片同實際狀況後，最終報價會再同你確認。</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="card" aria-labelledby="step1">
+      <h2 class="step" id="step1"><span class="no">01</span><b id="step1-title">揀種類</b><span id="step1-sub">撳落去揀</span></h2>
+      <label class="hidden" for="animal" id="animal-label">動物種類</label>
+      <select class="animal-select" id="animal"></select>
+    </section>
+
+    <section class="card" id="size-card" aria-labelledby="step2">
+      <h2 class="step" id="step2"><span class="no">02</span><b id="step2-title">入尺寸</b><span id="step2-sub">長度，cm</span></h2>
+      <div class="size-row">
+        <button type="button" class="stepper" id="minus" aria-label="減 1 cm">−</button>
+        <label class="size-box">
+          <span class="hidden" id="size-label">尺寸（cm）</span>
+          <input id="size" type="number" inputmode="decimal" min="1" max="200" step="1" value="15" aria-label="尺寸，厘米">
+          <span class="unit">cm</span>
+        </label>
+        <button type="button" class="stepper" id="plus" aria-label="加 1 cm">＋</button>
+      </div>
+      <input id="slider" type="range" min="3" max="200" step="1" value="15" aria-label="尺寸滑桿">
+      <p class="hint" id="size-hint"></p>
+    </section>
+
+    <section class="card" aria-labelledby="quote-title">
+      <h2 class="step" id="quote-title"><span class="no">03</span><b id="step3-title">完整報價</b><span id="result-for">龜 · 15 cm</span></h2>
+      <p class="warn hidden" id="ref-warn">貓狗製作較複雜，以下係參考價，實際以確認為準。</p>
+      <pre class="quote" id="quote" aria-live="polite"></pre>
+      <button type="button" class="copy-btn" id="copy">複製完整報價</button>
+      <p class="copy-note" id="copy-note" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <footer id="footer">觀塘興業街31號興業中心2樓B室 · 星期一至六 10am–8pm<br>星期日及公眾假期請提前查詢</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 定價規格（跟 ~/workspace/work/quotation-15cm.md） ---------- */
+
+  function forbidden(n){
+    var s = String(n);
+    if (s.indexOf("56") !== -1) return true;          // 56 黐埋唔得
+    if (s.indexOf("58") !== -1) return true;          // 唔發
+    if (s.indexOf("59") !== -1) return true;          // 59 黐埋唔得
+    if (s.indexOf("27") !== -1) return true;          // 易柒
+    // 5 字特別敏感，後面唔可以跟 28／38／68／98：
+    // $5,280、$5,380、$5,680、$5,980 呢類全部唔得（連 $15,280 呢類都唔得）
+    if (s.indexOf("528") !== -1) return true;
+    if (s.indexOf("538") !== -1) return true;
+    if (s.indexOf("568") !== -1) return true;
+    if (s.indexOf("598") !== -1) return true;
+    if (n >= 1000 && Math.floor(n / 100) % 10 === 4) return true; // 千元或以上百位四＝死
+    return false;
+  }
+
+  // 貼最近嘅尾數，避開禁忌數字：
+  // 一萬以下貼 280／380／680／880（另有標準價 $5,500）；
+  // 過一萬照之前規則計好尾數再喺後面加個零，即尾數變 800（$1,280→$12,800、$2,080→$20,800）。
+  // 最近嗰個尾數如果犯禁忌，向下貼，唔向上跳：
+  // 原本計到 $5,280／$5,380 嗰啲改做 $4,980，再大先跳 $5,500
+  // （例如骨骼 26–29 cm 係 $4,980，30 cm 標準價照 $5,500）；其他禁忌尾數向下貼去下一個可用尾數。
+  function snap(raw){
+    var tails = [280, 380, 680, 880];
+    var candidates = [];
+    for (var base = 0; base <= 9000; base += 1000){
+      for (var i = 0; i < tails.length; i++) candidates.push(base + tails[i]);
+    }
+    candidates.push(5500);
+    for (var k = 10; k <= 80; k++) candidates.push(k * 1000 + 800);
+    candidates.sort(function(a, b){ return a - b; });
+
+    var nearest = candidates[0];
+    for (var j = 1; j < candidates.length; j++){
+      var d = Math.abs(candidates[j] - raw);
+      var bestDiff = Math.abs(nearest - raw);
+      if (d < bestDiff || (d === bestDiff && candidates[j] > nearest)) nearest = candidates[j];
+    }
+    if (!forbidden(nearest)) return nearest;
+    if (nearest === 5280 || nearest === 5380) return 4980;
+
+    var below = null;
+    for (var m = 0; m < candidates.length; m++){
+      if (candidates[m] < nearest && !forbidden(candidates[m])) below = candidates[m];
+    }
+    return below === null ? 280 : below;
+  }
+
+  function lerp(cm, x1, y1, x2, y2){
+    return y1 + (cm - x1) * (y2 - y1) / (x2 - x1);
+  }
+
+  // 30 cm 之後：每多 10 cm 平 10%，最低八折封頂
+  function discount(cm){
+    if (cm <= 30) return 1;
+    return 1 - Math.min(0.20, (cm - 30) * 0.01);
+  }
+
+  function skullPrice(cm){ // 頭骨標本：一般 $880、80 cm 起 $1,680、120 cm 起 $2,280（1.2／1.5／2 米狗都係 $2,280）
+    if (cm >= 120) return 2280;
+    return cm >= 80 ? 1680 : 880;
+  }
+
+  function aquaPrice(cm){ // 水化骨灰
+    if (cm <= 10) return 880;
+    if (cm <= 40){
+      // $880 +（尺寸−10）×$80；30 cm 標準價 $1,880，30–40 cm 同價
+      return Math.min(snap(880 + (cm - 10) * 80), 1880);
+    }
+    if (cm <= 100){
+      // 每 10 cm 一段，用戶定價：41–50→2280、51–60→2680、61–70→3080、
+      // 71–80→3380（避百位四，唔可以 3480）、81–90→3880、91–100→4280
+      var bands = [2280, 2680, 3080, 3380, 3880, 4280];
+      return bands[Math.ceil((cm - 40) / 10) - 1];
+    }
+    // 100 cm 之後跟用戶定嘅錨點直線推算，再貼尾數避禁忌：
+    // 1.1 米 $5,500（避 58）、1.2 米 $6,880、1.3 米 $8,880、1.4 米 $10,800、1.5 米 $12,800、2 米 $16,800
+    var anchors = [[100,4280],[110,5500],[120,6880],[130,8880],[140,10800],[150,12800],[200,16800]];
+    for (var i = 1; i < anchors.length; i++){
+      if (cm <= anchors[i][0]){
+        return snap(lerp(cm, anchors[i-1][0], anchors[i-1][1], anchors[i][0], anchors[i][1]));
+      }
+    }
+    return snap(16800 + (cm - 200) * 80);
+  }
+
+  function shellPrice(cm){ // 龜殼標本逐 cm 計：5 cm 或以下 $680、6 cm $780、7–10 cm $880 封頂；10 cm 之後每 cm +$100（15 cm $1,380、20 cm $1,880、21 cm $1,980、24 cm $2,280、25 cm $2,380、30 cm $2,880、35 cm $3,380、40 cm $3,880），價錢唔超過尺寸嘅一百倍（21 cm 唔過 $2,100）；遇百位四等禁忌數字向下貼尾數，唔向上跳（36 cm 原價 $3,480 犯百位四，向下貼 $3,380，唔可以 $3,680 超出 36 嘅一百倍）
+    if (cm <= 5) return 680;
+    if (cm <= 6) return 780;
+    if (cm <= 10) return 880;
+    var raw = 880 + (cm - 10) * 100;
+    // 向下貼到 …80 尾數，避開禁忌數字（56／58／59／27／百位四／5 後跟 28・38・68・98，例如 54 cm $5,280 向下貼 $5,180）
+    var price = Math.floor((raw - 80) / 100) * 100 + 80;
+    while (forbidden(price)) price -= 100;
+    return price;
+  }
+
+  function skeletonPrice(cm){ // 骨骼標本：15 cm $3,380、21 cm $4,680、30 cm $5,500；大尺寸跟錨點 1.2 米 $13,800、1.5 米 $17,800、2 米 $23,800
+    if (cm < 15) return snap(225 * cm);
+    if (cm <= 21) return snap(lerp(cm, 15, 3380, 21, 4680));
+    if (cm <= 30) return snap(lerp(cm, 21, 4680, 30, 5500));
+    // 30 cm 之後跟錨點直線推算，再貼尾數避禁忌（過一萬尾數 800）
+    var anchors = [[30,5500],[120,13800],[150,17800],[200,23800]];
+    for (var i = 1; i < anchors.length; i++){
+      if (cm <= anchors[i][0]){
+        return snap(lerp(cm, anchors[i-1][0], anchors[i-1][1], anchors[i][0], anchors[i][1]));
+      }
+    }
+    return snap(23800 + (cm - 200) * 120);
+  }
+
+  function taxidermyPrice(cm){ // 剝製標本：15 cm $3,880、21 cm $5,500、30 cm $6,280；過一萬尾數加零，1.2 米 $16,800、1.5 米 $20,800、2 米 $26,800
+    if (cm < 15) return snap(260 * cm);
+    if (cm <= 21) return snap(lerp(cm, 15, 3880, 21, 5500));
+    if (cm <= 30) return snap(lerp(cm, 21, 5500, 30, 6280));
+    return snap((6280 + (cm - 30) * 160) * discount(cm));
+  }
+
+  function wetPrice(cm){ // 浸製標本（細尺寸貼 50／80 尾數）
+    if (cm <= 5)  return 250;
+    if (cm <= 6)  return 350;
+    if (cm <= 7)  return 450;
+    if (cm <= 8)  return 480;
+    if (cm <= 9)  return 550;
+    if (cm <= 11) return 680;
+    if (cm <= 12) return 780;
+    if (cm <= 15) return 880;
+    if (cm <= 16) return 1080;
+    if (cm <= 19) return 1280;
+    if (cm <= 22) return 1380;
+    if (cm <= 25) return 1680;
+    if (cm <= 26) return 1880;
+    if (cm <= 29) return 2080;
+    if (cm <= 30) return 2280;
+    // 30 cm 之後加價放慢，每 10 cm 一段：
+    // 31–40→2380、41–50→2680、51–70→2880、71–80→3080、81–90→3280、91–100→3380
+    var bands = [2380, 2680, 2880, 2880, 3080, 3280, 3380, 3680, 3880, 4280, 4680, 4880];
+    var idx = Math.ceil((cm - 30) / 10) - 1;
+    if (idx < bands.length) return bands[idx];
+    return snap(4880 + (cm - 150) * 10);
+  }
+
+  /* ---------- 種類 ---------- */
+  // items: skull 頭骨 / wet 浸製 / aqua 水化骨灰 / shell 龜殼 / skeleton 骨骼 / taxidermy 剝製
+  var ANIMALS = [
+    { id:"baby",    label:"小寶貝（絕育）", labelEn:"Keepsake from neutering / spaying", def:null, items:["wet"], fixedWet:250, noSize:true,
+      hint:"絕育後交俾我哋整浸製標本，包玻璃瓶。",
+      hintEn:"Bring it to us after the neutering / spaying operation and we will preserve it as a wet specimen, glass jar included." },
+    { id:"insect",  label:"昆蟲", labelEn:"Insect", def:5,  items:["wet","taxidermy"],
+      hint:"量最長嗰邊，連翼／腳都計埋。",
+      hintEn:"Measure the longest side, including wings and legs." },
+    { id:"hamster", label:"倉鼠", labelEn:"Hamster", def:10, items:["skull","wet","aqua","skeleton","taxidermy"],
+      hint:"量身長，唔使連尾。",
+      hintEn:"Measure the body length, excluding the tail." },
+    { id:"frog",    label:"青蛙／角蛙", labelEn:"Frog / Horned Frog", def:8,  items:["skull","wet","aqua","skeleton","taxidermy"],
+      hint:"量身長（嘴到尾枕）。",
+      hintEn:"Measure the body length, from mouth to vent." },
+    { id:"bird",    label:"雀仔", labelEn:"Bird", def:18, items:["skull","wet","aqua","skeleton","taxidermy"],
+      hint:"量嘴尖到尾尖嘅全長。",
+      hintEn:"Measure the full length, from beak tip to tail tip." },
+    { id:"fish",    label:"魚", labelEn:"Fish", def:15, items:["skull","wet","aqua","skeleton","taxidermy"],
+      hint:"約一兩隻手板大，預設 15 cm，可以自己改。量嘴到尾鰭全長。",
+      hintEn:"About one to two hand-spans; preset to 15 cm, feel free to change it. Measure from mouth to the end of the tail fin." },
+    { id:"lizard",  label:"蜥蜴／守宮", labelEn:"Lizard / Gecko", def:21, items:["skull","wet","aqua","skeleton","taxidermy"],
+      hint:"量嘴尖到尾尖嘅全長。",
+      hintEn:"Measure the full length, from snout tip to tail tip." },
+    { id:"hedgehog",label:"刺蝟", labelEn:"Hedgehog", def:20, items:["skull","wet","aqua","skeleton","taxidermy"],
+      hint:"量身長，唔使連腳。",
+      hintEn:"Measure the body length, excluding the legs." },
+    { id:"turtle",  label:"龜", labelEn:"Turtle / Tortoise", def:15, items:["skull","aqua","shell","skeleton","taxidermy"],
+      hint:"量龜殼最長嗰邊（直線長度）。",
+      hintEn:"Measure the longest side of the shell in a straight line." },
+    { id:"snake",   label:"蛇", labelEn:"Snake", def:60, items:["skull","wet","aqua","skeleton","taxidermy"],
+      hint:"量全長，頭到尾尖。",
+      hintEn:"Measure the full length, from head to tail tip." },
+    { id:"rabbit",  label:"兔仔", labelEn:"Rabbit", def:40, items:["skull","aqua","skeleton","taxidermy"],
+      hint:"量身長，唔使連耳同尾。",
+      hintEn:"Measure the body length, excluding ears and tail." },
+    { id:"cat",     label:"貓", labelEn:"Cat", def:50, items:["skull","aqua","skeleton","taxidermy"], reference:true,
+      hint:"量身長，唔使連尾。貓狗價錢係參考價，實際以確認為準。",
+      hintEn:"Measure the body length, excluding the tail. Cat and dog prices are for reference only; the final price will be confirmed with you." },
+    { id:"dog",     label:"狗", labelEn:"Dog", def:60, items:["skull","aqua","skeleton","taxidermy"], reference:true,
+      hint:"量身長，唔使連尾。貓狗價錢係參考價，實際以確認為準。",
+      hintEn:"Measure the body length, excluding the tail. Cat and dog prices are for reference only; the final price will be confirmed with you." }
+  ];
+
+  var ITEMS = {
+    skull:     { name:"頭骨標本", nameEn:"Skull Specimen", price:skullPrice },
+    wet:       { name:"浸製標本", nameEn:"Wet Specimen", price:wetPrice },
+    aqua:      { name:"水化骨灰", nameEn:"Aquamation (Water Cremation)", price:aquaPrice },
+    shell:     { name:"龜殼標本", nameEn:"Shell Preservation", price:shellPrice },
+    skeleton:  { name:"骨骼標本", nameEn:"Skeleton Specimen", price:skeletonPrice },
+    taxidermy: { name:"剝製標本", nameEn:"Taxidermy Specimen", price:taxidermyPrice }
+  };
+
+  /* ---------- 中英文介面文字 ---------- */
+  var STRINGS = {
+    zh: {
+      title:"標本報價計數機｜HK Taxidermy", kicker:"標本製作 · 即時報價", h1:"入尺寸，即刻睇價",
+      lede:"揀返種類，再入長度（cm），下面即刻出齊各款標本嘅報價，由低至高排好。睇啱可以一撳複製成段報價，send 俾我哋預約。",
+      photoTitle:"請提供照片＋尺寸（cm）",
+      photoBody:"為咗報價準確，請同時 send 清晰照片（盡量影到上面同側面）同尺寸（cm）俾我哋。睇完照片同實際狀況後，最終報價會再同你確認。",
+      step1:"揀種類", step1sub:"撳落去揀", animalLabel:"動物種類",
+      step2:"入尺寸", step2sub:"長度，cm", minus:"減 1 cm", plus:"加 1 cm",
+      sizeLabel:"尺寸（cm）", sizeAria:"尺寸，厘米", sliderAria:"尺寸滑桿",
+      step3:"完整報價",
+      warn:"貓狗製作較複雜，以下係參考價，實際以確認為準。",
+      copy:"複製完整報價", copied:"已複製 ✓",
+      copyNote:"複製好啦，貼去 WhatsApp／訊息 send 俾我哋就得。",
+      copyFail:"複製唔到，請長按上面段報價自己複製。",
+      howMeasure:"點量：", emptyQuote:"入返尺寸（cm），呢度會出完整報價。",
+      footer:"觀塘興業街31號興業中心2樓B室 · 星期一至六 10am–8pm<br>星期日及公眾假期請提前查詢"
+    },
+    en: {
+      title:"標本報價計數機｜HK Taxidermy", kicker:"SPECIMEN MAKING · INSTANT QUOTATION", h1:"Enter the size, see the price",
+      lede:"Choose the species and enter the length in cm — prices for each type of specimen appear below, sorted from lowest to highest. Tap once to copy the full quotation and send it to us to make a booking.",
+      photoTitle:"Please send photos + size (cm)",
+      photoBody:"For an accurate quotation, please send us clear photos (top and side views if possible) together with the size in cm. Once we have seen the photos and the actual condition, we will confirm the final quotation with you.",
+      step1:"Choose species", step1sub:"Tap to select", animalLabel:"Animal species",
+      step2:"Enter size", step2sub:"Length in cm", minus:"Minus 1 cm", plus:"Plus 1 cm",
+      sizeLabel:"Size (cm)", sizeAria:"Size in centimetres", sliderAria:"Size slider",
+      step3:"Full quotation",
+      warn:"Cats and dogs are more complex to prepare, so the prices below are for reference only. The final price will be confirmed with you.",
+      copy:"Copy full quotation", copied:"Copied ✓",
+      copyNote:"Copied — paste it into WhatsApp or a message and send it to us.",
+      copyFail:"Copy failed. Please long-press the quotation above to copy it manually.",
+      howMeasure:"How to measure: ", emptyQuote:"Enter the size in cm and the full quotation will appear here.",
+      footer:"Room B, 2/F, Hing Yip Centre, 31 Hing Yip Street, Kwun Tong · Mon–Sat 10am–8pm<br>Sundays and public holidays: please enquire in advance"
+    }
+  };
+
+  // 中文裝置開中文版，其他語言開英文版；上面撳掣可以隨時切換
+  var lang = ((navigator.language || "").toLowerCase().indexOf("zh") === 0) ? "zh" : "en";
+
+  function animalLabel(a){ return lang === "en" ? a.labelEn : a.label; }
+  function animalHint(a){ return lang === "en" ? a.hintEn : a.hint; }
+
+  /* ---------- 狀態同畫面 ---------- */
+  var current = ANIMALS[8]; // 預設龜 15 cm
+  var sizeTouched = false;
+
+  var animalEl = document.getElementById("animal");
+  var sizeEl = document.getElementById("size");
+  var sliderEl = document.getElementById("slider");
+  var sizeCard = document.getElementById("size-card");
+  var sizeHint = document.getElementById("size-hint");
+  var quoteEl = document.getElementById("quote");
+  var resultFor = document.getElementById("result-for");
+  var refWarn = document.getElementById("ref-warn");
+  var copyBtn = document.getElementById("copy");
+  var copyNote = document.getElementById("copy-note");
+
+  ANIMALS.forEach(function(a){
+    var o = document.createElement("option");
+    o.value = a.id;
+    o.textContent = animalLabel(a);
+    if (a === current) o.selected = true;
+    animalEl.appendChild(o);
+  });
+
+  document.getElementById("lang-zh").addEventListener("click", function(){ lang = "zh"; render(); });
+  document.getElementById("lang-en").addEventListener("click", function(){ lang = "en"; render(); });
+
+  function applyLang(){
+    var t = STRINGS[lang];
+    document.documentElement.lang = lang === "en" ? "en" : "zh-HK";
+    document.title = t.title;
+    document.getElementById("kicker").textContent = t.kicker;
+    document.getElementById("page-h1").textContent = t.h1;
+    document.getElementById("lede").textContent = t.lede;
+    document.getElementById("photo-title").textContent = t.photoTitle;
+    document.getElementById("photo-body").textContent = t.photoBody;
+    document.getElementById("step1-title").textContent = t.step1;
+    document.getElementById("step1-sub").textContent = t.step1sub;
+    document.getElementById("animal-label").textContent = t.animalLabel;
+    document.getElementById("step2-title").textContent = t.step2;
+    document.getElementById("step2-sub").textContent = t.step2sub;
+    document.getElementById("minus").setAttribute("aria-label", t.minus);
+    document.getElementById("plus").setAttribute("aria-label", t.plus);
+    document.getElementById("size-label").textContent = t.sizeLabel;
+    sizeEl.setAttribute("aria-label", t.sizeAria);
+    sliderEl.setAttribute("aria-label", t.sliderAria);
+    document.getElementById("step3-title").textContent = t.step3;
+    refWarn.textContent = t.warn;
+    copyBtn.textContent = t.copy;
+    document.getElementById("footer").innerHTML = t.footer;
+    var zhBtn = document.getElementById("lang-zh");
+    var enBtn = document.getElementById("lang-en");
+    zhBtn.classList.toggle("active", lang === "zh");
+    enBtn.classList.toggle("active", lang === "en");
+    zhBtn.setAttribute("aria-pressed", lang === "zh" ? "true" : "false");
+    enBtn.setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+    for (var i = 0; i < animalEl.options.length; i++){
+      animalEl.options[i].textContent = animalLabel(ANIMALS[i]);
+    }
+  }
+  animalEl.addEventListener("change", function(){
+    var a = ANIMALS.filter(function(x){ return x.id === animalEl.value; })[0];
+    if (!a) return;
+    current = a;
+    if (!a.noSize && a.def !== null && !sizeTouched){
+      sizeEl.value = a.def;
+      sliderEl.value = Math.min(200, Math.max(3, a.def));
+    }
+    render();
+  });
+
+  function money(n){
+    return "$" + n.toLocaleString("en-HK");
+  }
+
+  function getSize(){
+    var v = parseFloat(sizeEl.value);
+    if (!isFinite(v) || v <= 0) return null;
+    return Math.min(200, v);
+  }
+
+  function quoteLines(animal, cm){
+    var lines = animal.items.map(function(key){
+      var price = (key === "wet" && animal.fixedWet) ? animal.fixedWet : ITEMS[key].price(cm);
+      return { key:key, name:(lang === "en" ? ITEMS[key].nameEn : ITEMS[key].name), price:price };
+    });
+    lines.sort(function(x, y){ return x.price - y.price; });
+    return lines;
+  }
+
+  function buildQuote(animal, cm, lines){
+    var en = lang === "en";
+    var out = [];
+    if (animal.noSize){
+      out.push((en ? "Species: " : "種類：") + animalLabel(animal));
+    } else {
+      out.push(en
+        ? "Species: " + animalLabel(animal) + " (" + cm + " cm)"
+        : "種類：" + animalLabel(animal) + "（" + cm + " cm）");
+    }
+    out.push("");
+    out.push(en
+      ? "Based on the size and craftsmanship involved, our quotation is as follows:"
+      : "根據尺寸及工藝技術評估，報價如下：");
+    out.push("");
+    out.push(en ? "Quotation details" : "報價明細");
+    lines.forEach(function(l){
+      out.push("- " + l.name + (en ? ": " : "：") + money(l.price));
+    });
+    if (animal.reference){
+      out.push(en
+        ? "(Reference price only; the final price will be confirmed with you.)"
+        : "（參考價，實際以確認為準）");
+    }
+    out.push("");
+    out.push(en ? "Photos & measurement" : "照片及尺寸");
+    if (animal.noSize){
+      out.push(en
+        ? "For an accurate quotation, please provide clear photos so we can confirm the final price with you."
+        : "為咗報價準確，請提供清晰照片俾我哋，最終價錢會再同你確認。");
+    } else {
+      out.push(en
+        ? "For an accurate quotation, please provide clear photos (top and side views if possible) together with the size in cm. Once we have seen the photos and the actual condition, we will confirm the final price with you."
+        : "為咗報價準確，請提供清晰照片（盡量影到上面同側面）同尺寸（cm）俾我哋。睇完照片同實際狀況後，最終價錢會再同你確認。");
+    }
+    out.push("");
+    out.push(en ? "What's included" : "包含內容");
+    if (animal.noSize){
+      out.push(en ? "- Glass jar" : "- 玻璃瓶");
+    } else {
+      out.push(en ? "- Glass display case with wooden base" : "- 木底座玻璃展示盒");
+      out.push(en ? "- Metal name plate (please provide your pet's name)" : "- 金屬名牌（請提供寵物名稱）");
+      if (animal.items.indexOf("wet") !== -1){
+        out.push(en ? "- Wet specimen includes a glass jar" : "- 浸製標本包含玻璃瓶");
+      }
+    }
+    if (!animal.noSize){
+      out.push("");
+      out.push(en ? "Additional charges" : "附加費用");
+      out.push(en
+        ? "An additional 30% fee applies if the specimen is in any of the following conditions:"
+        : "如果標本出現以下情況，需另收30%附加費：");
+      out.push(en ? "- Decomposition" : "- 腐化");
+      out.push(en ? "- Dried out / desiccated" : "- 風乾");
+      out.push(en ? "- Preserved in alcohol" : "- 浸酒精");
+      out.push(en
+        ? "- Gout (uric acid crystals from kidney disease damaging the cartilage)"
+        : "- 痛風（因腎病尿酸結晶侵蝕軟骨）");
+    }
+    out.push("");
+    out.push(en ? "Care of the body" : "大體處理建議");
+    out.push(en
+      ? "Please wrap the body in wet kitchen paper as soon as possible, place it in a ziplock bag, and keep it frozen in the freezer."
+      : "請盡快用廚房紙濕水包好，裝入保鮮袋，並放入雪格急凍。");
+    out.push("");
+    out.push(en ? "Payment" : "付款流程");
+    out.push(en
+      ? "- Payment methods: Cash / PayMe / FPS / bank transfer."
+      : "- 付款方式：現金 / PayMe / FPS / 銀行轉賬。");
+    out.push(en ? "- Production time: approximately 16–20 weeks." : "- 製作時間：約16-20星期。");
+    out.push("");
+    out.push(en ? "Address" : "地址");
+    out.push(en
+      ? "Room B, 2/F, Hing Yip Centre, 31 Hing Yip Street, Kwun Tong"
+      : "觀塘興業街31號興業中心2樓B室");
+    out.push(en
+      ? "Pick-up and delivery service is also available at $380 per trip."
+      : "我們亦提供上門收件及送件服務$380/次");
+    out.push(en
+      ? "Sai Kung, Stanley, Tuen Mun, Tung Chung and Kennedy Town: $500 per trip."
+      : "西貢 赤柱 屯門 東涌 堅尼地城$500/次");
+    out.push("");
+    out.push(en ? "Opening hours" : "營業時間");
+    out.push(en ? "Monday to Saturday, 10am to 8pm" : "星期一至星期六早上10am至晚上8pm");
+    out.push(en
+      ? "Sundays and public holidays: please enquire in advance."
+      : "星期日及公眾假期請提前查詢");
+    out.push("");
+    out.push(en
+      ? "If the quotation is within your budget, you are welcome to book a visit for handover and payment. We look forward to providing you with quality service — please feel free to contact us if you have any questions."
+      : "若報價符合你的預算，歡迎預約到訪、交收及付款，期待為您提供優質的服務，如有任何問題，請隨時聯絡我們。");
+    return out.join("\n");
+  }
+  function render(){
+    applyLang();
+    if (animalEl.value !== current.id) animalEl.value = current.id;
+
+    sizeCard.classList.toggle("hidden", !!current.noSize);
+    sizeHint.innerHTML = animalHint(current) ? (STRINGS[lang].howMeasure + "<strong>" + animalHint(current) + "</strong>") : "";
+
+    var cm = current.noSize ? null : getSize();
+    refWarn.classList.toggle("hidden", !current.reference);
+
+    if (!current.noSize && cm === null){
+      resultFor.textContent = animalLabel(current);
+      quoteEl.textContent = STRINGS[lang].emptyQuote;
+      return;
+    }
+
+    var lines = quoteLines(current, cm || 0);
+    resultFor.textContent = current.noSize ? animalLabel(current) : (animalLabel(current) + " · " + cm + " cm");
+    quoteEl.textContent = buildQuote(current, cm, lines);
+    copyNote.textContent = "";
+  }
+
+  sizeEl.addEventListener("input", function(){
+    sizeTouched = true;
+    var v = parseFloat(sizeEl.value);
+    if (isFinite(v)) sliderEl.value = Math.min(200, Math.max(3, v));
+    render();
+  });
+  sliderEl.addEventListener("input", function(){
+    sizeTouched = true;
+    sizeEl.value = sliderEl.value;
+    render();
+  });
+  document.getElementById("minus").addEventListener("click", function(){
+    sizeTouched = true;
+    var v = (getSize() || 15) - 1;
+    sizeEl.value = Math.max(1, v);
+    sliderEl.value = Math.min(200, Math.max(3, parseFloat(sizeEl.value)));
+    render();
+  });
+  document.getElementById("plus").addEventListener("click", function(){
+    sizeTouched = true;
+    var v = (getSize() || 15) + 1;
+    sizeEl.value = Math.min(200, v);
+    sliderEl.value = Math.min(200, Math.max(3, parseFloat(sizeEl.value)));
+    render();
+  });
+
+  copyBtn.addEventListener("click", function(){
+    var text = quoteEl.textContent;
+    function done(){
+      copyNote.textContent = STRINGS[lang].copyNote;
+      copyBtn.textContent = STRINGS[lang].copied;
+      setTimeout(function(){ copyBtn.textContent = STRINGS[lang].copy; }, 2200);
+    }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) { copyNote.textContent = STRINGS[lang].copyFail; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
