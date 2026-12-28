@@ -96,6 +96,10 @@
   }
   .copy-btn:active{transform:translateY(1px)}
   .copy-note{text-align:center;color:var(--muted);font-size:.88rem;margin:9px 0 0;min-height:1.3em}
+  .public-link{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+  .public-link strong{display:block;font-family:"Noto Serif TC",serif;font-size:1.15rem;margin-bottom:6px}
+  .public-link a{color:var(--brass-ink);font-weight:700;word-break:break-all;line-height:1.6}
+  .public-link a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   footer{color:var(--muted);font-size:.9rem;line-height:1.7;text-align:center;padding:22px 10px 0}
 </style>
 </head>
@@ -146,6 +150,11 @@
       <button type="button" class="copy-btn" id="copy">複製完整報價</button>
       <p class="copy-note" id="copy-note" aria-live="polite"></p>
     </section>
+  </div>
+
+  <div class="public-link">
+    <strong id="link-title">客人免登入連結（GitHub Pages）</strong>
+    <a id="public-url" href="https://hongkongspecimen-bot.github.io/hk-taxidermy/" target="_blank" rel="noopener">https://hongkongspecimen-bot.github.io/hk-taxidermy/</a>
   </div>
 
   <footer id="footer">觀塘興業街31號興業中心2樓B室 · 星期一至六 10am–8pm<br>星期日及公眾假期請提前查詢</footer>
@@ -368,6 +377,7 @@
       copyNote:"複製好啦，貼去 WhatsApp／訊息 send 俾我哋就得。",
       copyFail:"複製唔到，請長按上面段報價自己複製。",
       howMeasure:"點量：", emptyQuote:"入返尺寸（cm），呢度會出完整報價。",
+      linkTitle:"客人免登入連結（GitHub Pages）",
       footer:"觀塘興業街31號興業中心2樓B室 · 星期一至六 10am–8pm<br>星期日及公眾假期請提前查詢"
     },
     en: {
@@ -384,6 +394,7 @@
       copyNote:"Copied — paste it into WhatsApp or a message and send it to us.",
       copyFail:"Copy failed. Please long-press the quotation above to copy it manually.",
       howMeasure:"How to measure: ", emptyQuote:"Enter the size in cm and the full quotation will appear here.",
+      linkTitle:"Public link for customers — no login required (GitHub Pages)",
       footer:"Room B, 2/F, Hing Yip Centre, 31 Hing Yip Street, Kwun Tong · Mon–Sat 10am–8pm<br>Sundays and public holidays: please enquire in advance"
     }
   };
@@ -442,6 +453,7 @@
     document.getElementById("step3-title").textContent = t.step3;
     refWarn.textContent = t.warn;
     copyBtn.textContent = t.copy;
+    document.getElementById("link-title").textContent = t.linkTitle;
     document.getElementById("footer").innerHTML = t.footer;
     var zhBtn = document.getElementById("lang-zh");
     var enBtn = document.getElementById("lang-en");
@@ -523,7 +535,7 @@
     if (animal.noSize){
       out.push(en ? "- Glass jar" : "- 玻璃瓶");
     } else {
-      out.push(en ? "- Glass display case with wooden base" : "- 木底座玻璃展示盒");
+      out.push(en ? "- Display case with wooden base" : "- 木底座展示盒");
       out.push(en ? "- Metal name plate (please provide your pet's name)" : "- 金屬名牌（請提供寵物名稱）");
       if (animal.items.indexOf("wet") !== -1){
         out.push(en ? "- Wet specimen includes a glass jar" : "- 浸製標本包含玻璃瓶");
