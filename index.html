@@ -308,15 +308,37 @@
     return snap(4880 + (cm - 150) * 10);
   }
 
+
+  function insectFramePrice(animal, cm){ // 昆蟲相框款（2026-12-30 用戶定價）
+    if (animal.id === "insect_wing") return 250; // 蝴蝶／飛蛾／蜻蜓不分尺寸
+    if (cm <= 5) return 280;
+    if (cm <= 7) return 500;
+    if (cm <= 10) return 880;
+    if (cm <= 12) return 980;
+    if (cm <= 15) return 1380;
+    if (cm <= 16) return 1500;
+    if (cm <= 17) return 1680;
+    if (cm <= 18) return 1680;
+    return 1880; // 19–20 cm；20 cm 以上暫跟此價
+  }
+  function insectGlassPrice(animal, cm){ // 昆蟲玻璃罩款
+    if (animal.id === "insect_wing") return 500;
+    if (cm <= 5) return 550;
+    return insectFramePrice(animal, cm) + 300;
+  }
+
   /* ---------- 種類 ---------- */
   // items: skull 頭骨 / wet 浸製 / aqua 水化骨灰 / shell 龜殼 / skeleton 骨骼 / taxidermy 剝製
   var ANIMALS = [
     { id:"baby",    label:"小寶貝（絕育）", labelEn:"Keepsake from neutering / spaying", def:null, items:["wet"], fixedWet:250, noSize:true,
       hint:"絕育後交俾我哋整浸製標本，包玻璃瓶。",
       hintEn:"Bring it to us after the neutering / spaying operation and we will preserve it as a wet specimen, glass jar included." },
-    { id:"insect",  label:"昆蟲", labelEn:"Insect", def:5,  items:["wet","taxidermy"],
-      hint:"量最長嗰邊，連翼／腳都計埋。",
-      hintEn:"Measure the longest side, including wings and legs." },
+    { id:"insect_wing", label:"昆蟲（蝴蝶／飛蛾／蜻蜓）", labelEn:"Insect (Butterfly / Moth / Dragonfly)", def:5, items:["frame","glass"],
+      hint:"不分尺寸，量最長嗰邊，連翼都計埋。",
+      hintEn:"One price for all sizes. Measure the longest side, including wings." },
+    { id:"insect_beetle", label:"昆蟲（甲蟲／螳螂／蜘蛛）", labelEn:"Insect (Beetle / Mantis / Spider)", def:5, items:["frame","glass"],
+      hint:"量最長嗰邊，連腳都計埋。",
+      hintEn:"Measure the longest side, including legs." },
     { id:"hamster", label:"倉鼠", labelEn:"Hamster", def:10, items:["skull","wet","aqua","skeleton","taxidermy"],
       hint:"量身長，唔使連尾。",
       hintEn:"Measure the body length, excluding the tail." },
@@ -358,7 +380,9 @@
     aqua:      { name:"水化骨灰", nameEn:"Aquamation (Water Cremation)", price:aquaPrice },
     shell:     { name:"龜殼標本", nameEn:"Shell Preservation", price:shellPrice },
     skeleton:  { name:"骨骼標本", nameEn:"Skeleton Specimen", price:skeletonPrice },
-    taxidermy: { name:"剝製標本", nameEn:"Taxidermy Specimen", price:taxidermyPrice }
+    taxidermy: { name:"剝製標本", nameEn:"Taxidermy Specimen", price:taxidermyPrice },
+    frame:     { name:"相框款", nameEn:"Framed", price:function(){ return 0; } },
+    glass:     { name:"玻璃罩款", nameEn:"Glass Dome", price:function(){ return 0; } }
   };
 
   /* ---------- 中英文介面文字 ---------- */
@@ -406,7 +430,7 @@
   function animalHint(a){ return lang === "en" ? a.hintEn : a.hint; }
 
   /* ---------- 狀態同畫面 ---------- */
-  var current = ANIMALS[8]; // 預設龜 15 cm
+  var current = ANIMALS[9]; // 預設龜 15 cm
   var sizeTouched = false;
 
   var animalEl = document.getElementById("animal");
@@ -488,7 +512,10 @@
 
   function quoteLines(animal, cm){
     var lines = animal.items.map(function(key){
-      var price = (key === "wet" && animal.fixedWet) ? animal.fixedWet : ITEMS[key].price(cm);
+      var price;
+      if (key === "frame") price = insectFramePrice(animal, cm);
+      else if (key === "glass") price = insectGlassPrice(animal, cm);
+      else price = (key === "wet" && animal.fixedWet) ? animal.fixedWet : ITEMS[key].price(cm);
       return { key:key, name:(lang === "en" ? ITEMS[key].nameEn : ITEMS[key].name), price:price };
     });
     lines.sort(function(x, y){ return x.price - y.price; });
